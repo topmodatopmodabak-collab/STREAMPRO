@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexStream Ultra</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #E50914; --bg: #050505; --card: #121212; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; margin: 0; padding-bottom: 80px; }
+        
+        header { padding: 15px; text-align: center; background: rgba(0,0,0,0.9); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #222; }
+        .logo { color: var(--primary); font-weight: 900; font-size: 1.8rem; }
+
+        .container { padding: 20px; max-width: 500px; margin: auto; }
+
+        /* Estilo dos Inputs Separados */
+        .input-box { background: var(--card); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #222; }
+        .input-box label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: #aaa; }
+        .input-box input { width: 100%; padding: 12px; border-radius: 6px; border: none; background: #222; color: white; margin-bottom: 10px; }
+        
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-m3u { background: #007bff; color: white; }
+        .btn-yt { background: #ff0000; color: white; }
+        .btn-api { background: #28a745; color: white; }
+
+        /* Área de Exibição */
+        .display-area { margin-top: 20px; }
+        video, iframe { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 16/9; border: none; }
+        h2 { font-size: 1.1rem; margin: 15px 0; border-left: 4px solid var(--primary); padding-left: 10px; }
+
+        /* Nav Mobile */
+        nav { position: fixed; bottom: 0; width: 100%; background: #000; display: flex; justify-content: space-around; padding: 15px; border-top: 1px solid #222; }
+        nav i { color: #555; font-size: 1.4rem; }
+        nav i.active { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<header><div class="logo">STREAM PRO</div></header>
+
+<div class="container">
+    
+    <div class="input-box">
+        <label><i class="fas fa-play-circle"></i> Link da Lista M3U8 / Direto</label>
+        <input type="text" id="input-m3u" placeholder="https://exemplo.com/canal.m3u8">
+        <button class="btn btn-m3u" onclick="playM3U8()">Assistir TV/Filme</button>
+    </div>
+
+    <div class="input-box">
+        <label><i class="fab fa-youtube"></i> Seu Canal do YouTube</label>
+        <input type="text" id="input-yt" placeholder="Cole o link do vídeo ou canal">
+        <button class="btn btn-yt" onclick="loadYouTube()">Abrir Canal</button>
+    </div>
+
+    <div class="input-box">
+        <label><i class="fas fa-server"></i> Link da sua API</label>
+        <input type="text" id="input-api" placeholder="http://sua-api.com/v1/movies">
+        <button class="btn btn-api" onclick="alert('Conectando a API...')">Conectar API</button>
+    </div>
+
+    <div class="display-area">
+        <h2>Conteúdo Carregado</h2>
+        <video id="video-player" controls style="display:none;"></video>
+        <div id="yt-container"></div>
+    </div>
+
+</div>
+
+<nav>
+    <i class="fas fa-home active"></i>
+    <i class="fas fa-search"></i>
+    <i class="fas fa-list"></i>
+    <i class="fas fa-user"></i>
+</nav>
+
+<script>
+    // Função para rodar M3U8
+    function playM3U8() {
+        const url = document.getElementById('input-m3u').value;
+        const video = document.getElementById('video-player');
+        const ytContainer = document.getElementById('yt-container');
+
+        if (!url) return alert("Insira um link M3U8");
+
+        ytContainer.innerHTML = ""; // Limpa o YouTube
+        video.style.display = "block";
+
+        if (Hls.isSupported()) {
+            const hls = new Hls();
+            hls.loadSource(url);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                video.play();
+            });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            // Suporte nativo para Safari (iOS)
+            video.src = url;
+            video.play();
+        }
+    }
+
+    // Função para carregar YouTube
+    function loadYouTube() {
+        const url = document.getElementById('input-yt').value;
+        const ytContainer = document.getElementById('yt-container');
+        const video = document.getElementById('video-player');
+
+        if (!url) return alert("Insira um link do YouTube");
+
+        video.style.display = "none"; // Esconde o player de vídeo
+        video.pause();
+
+        let videoId = "";
+        if (url.includes('v=')) {
+            videoId = url.split('v=')[1].split('&')[0];
+        } else {
+            videoId = url.split('/').pop();
+        }
+
+        ytContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>`;
+    }
+</script>
+
+</body>
+</html>
